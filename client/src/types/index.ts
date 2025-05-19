@@ -111,6 +111,7 @@ export interface LambdaAnalyticsResponse {
 }
 
 export interface FilterOptions {
+  search?: string;
   name?: string;
   region?: string;
   eventSource?: string;

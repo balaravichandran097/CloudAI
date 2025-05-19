@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'wouter';
-import { BoltIcon, Gauge, ChartLineIcon, HistoryIcon, Laptop, ServerIcon, CogIcon, KeyIcon, LogOut, UserIcon } from 'lucide-react';
+import { BoltIcon, Gauge, ChartLineIcon, HistoryIcon, Laptop, ServerIcon, CogIcon, KeyIcon, LogOut, UserIcon, SettingsIcon, LayoutDashboardIcon, BarChart3Icon } from 'lucide-react';
 
 const Sidebar: React.FC = () => {
   const [location] = useLocation();
@@ -23,15 +23,23 @@ const Sidebar: React.FC = () => {
             <li className="mb-2">
               <Link href="/">
                 <a className={`flex items-center px-3 py-2 rounded-md ${isActive('/') ? 'bg-[#31445C] text-white' : 'text-neutral-200 hover:bg-[#31445C]'}`}>
-                  <Gauge className="w-5 h-5 mr-2" />
+                  <LayoutDashboardIcon className="w-5 h-5 mr-2" />
                   <span>Dashboard</span>
+                </a>
+              </Link>
+            </li>
+            <li className="mb-2">
+              <Link href="/config-analysis">
+                <a className={`flex items-center px-3 py-2 rounded-md ${isActive('/config-analysis') ? 'bg-[#31445C] text-white' : 'text-neutral-200 hover:bg-[#31445C]'}`}>
+                  <SettingsIcon className="w-5 h-5 mr-2" />
+                  <span>Configuration Analyzer</span>
                 </a>
               </Link>
             </li>
             <li className="mb-2">
               <Link href="/metrics">
                 <a className={`flex items-center px-3 py-2 rounded-md ${isActive('/metrics') ? 'bg-[#31445C] text-white' : 'text-neutral-200 hover:bg-[#31445C]'}`}>
-                  <ChartLineIcon className="w-5 h-5 mr-2" />
+                  <BarChart3Icon className="w-5 h-5 mr-2" />
                   <span>Metrics</span>
                 </a>
               </Link>
