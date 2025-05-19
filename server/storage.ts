@@ -223,20 +223,184 @@ export class MemStorage implements IStorage {
       return undefined;
     }
     
-    // In a real implementation, this would be based on actual metrics and event source configurations
+    // Calculate function metrics based on metrics history
+    const metrics = this.lambdaMetrics.get(functionId) || [];
+    const memorySize = fn.memorySize || 128;
+    const timeout = fn.timeout || 30;
+    const currentUtilization = fn.currentUtilization || 0;
+    
+    // Calculate error and throttle rates from metrics
+    const totalInvocations = metrics.reduce((sum, m) => sum + (m.invocations || 0), 0);
+    const totalErrors = metrics.reduce((sum, m) => sum + (m.errors || 0), 0);
+    const totalThrottles = metrics.reduce((sum, m) => sum + (m.throttles || 0), 0);
+    
+    const errorRate = totalInvocations > 0 ? (totalErrors / totalInvocations) * 100 : 0;
+    const throttleRate = totalInvocations > 0 ? (totalThrottles / totalInvocations) * 100 : 0;
+    
+    // Calculate memory utilization (simulated)
+    const memoryUtilization = Math.min(95, 40 + Math.floor(Math.random() * 40));
+    
+    // Calculate cold start percentage (simulated)
+    const coldStartPercentage = Math.min(35, 5 + Math.floor(Math.random() * 20));
+    const avgColdStartDuration = 200 + Math.floor(Math.random() * 800);
+    
+    // Calculate cost (simplified estimate)
+    // AWS Lambda pricing formula: $0.0000166667 per GB-second
+    const avgDuration = 245; // milliseconds
+    const durationInSeconds = avgDuration / 1000;
+    const memoryInGB = memorySize / 1024;
+    const avgCostPerInvocation = 0.0000166667 * memoryInGB * durationInSeconds;
+    const estimatedMonthlyInvocations = totalInvocations > 0 ? totalInvocations * 30 : 1000000;
+    const costPerMonth = avgCostPerInvocation * estimatedMonthlyInvocations;
+    
+    // Generate memory optimization suggestions
+    let estimatedOptimalMemory: number | undefined;
+    let estimatedOptimalTimeout: number | undefined;
+    let estimatedSavings = 0;
+    
+    // If memory utilization is low, suggest reducing memory
+    if (memoryUtilization < 50 && memorySize > 128) {
+      const suggestedMemory = Math.max(128, memorySize - 256);
+      estimatedOptimalMemory = suggestedMemory;
+      
+      // Calculate potential savings
+      const newMemoryInGB = suggestedMemory / 1024;
+      const newCostPerInvocation = 0.0000166667 * newMemoryInGB * durationInSeconds;
+      const newMonthlyCost = newCostPerInvocation * estimatedMonthlyInvocations;
+      estimatedSavings = costPerMonth - newMonthlyCost;
+    }
+    
+    // If avg duration is much less than timeout, suggest reducing timeout
+    if (timeout > 60 && durationInSeconds < timeout / 5) {
+      estimatedOptimalTimeout = Math.max(10, Math.ceil(durationInSeconds * 5)); // 5x margin
+    }
+    
+    // Generate metric history data for visualization
+    const metricHistory = [
+      {
+        metricName: 'Invocations',
+        timestamps: Array.from({ length: 30 }, (_, i) => `Day ${i+1}`),
+        values: Array.from({ length: 30 }, () => Math.floor(Math.random() * 5000))
+      },
+      {
+        metricName: 'Duration (ms)',
+        timestamps: Array.from({ length: 30 }, (_, i) => `Day ${i+1}`),
+        values: Array.from({ length: 30 }, () => 200 + Math.floor(Math.random() * 300))
+      },
+      {
+        metricName: 'Error Rate (%)',
+        timestamps: Array.from({ length: 30 }, (_, i) => `Day ${i+1}`),
+        values: Array.from({ length: 30 }, () => Math.min(12, Math.random() * 5))
+      },
+      {
+        metricName: 'Memory Utilization (%)',
+        timestamps: Array.from({ length: 30 }, (_, i) => `Day ${i+1}`),
+        values: Array.from({ length: 30 }, () => 30 + Math.floor(Math.random() * 50))
+      }
+    ];
+    
+    // Generate recommendations based on metrics
+    const recommendations = [];
+    
+    // High utilization recommendation
+    if (currentUtilization > 80) {
+      recommendations.push({
+        type: 'warning',
+        title: 'Increase concurrency limit',
+        description: 'Current utilization is consistently above 80%, which could lead to throttling during peak times.',
+        impact: {
+          performance: 9,
+          cost: 5,
+          reliability: 8
+        },
+        actionButton: 'Apply Recommendation'
+      });
+    }
+    
+    // Cold start recommendation
+    if (coldStartPercentage > 15) {
+      recommendations.push({
+        type: 'info',
+        title: 'Enable provisioned concurrency',
+        description: 'Reduce cold starts and ensure consistent performance with provisioned concurrency.',
+        impact: {
+          performance: 8,
+          cost: 3,
+          reliability: 7
+        },
+        actionButton: 'Learn More'
+      });
+    }
+    
+    // Memory optimization recommendation
+    if (estimatedOptimalMemory) {
+      recommendations.push({
+        type: 'info',
+        title: 'Optimize memory configuration',
+        description: `Your function appears to be over-provisioned. Consider reducing memory from ${memorySize}MB to ${estimatedOptimalMemory}MB to save costs while maintaining performance.`,
+        impact: {
+          performance: 4,
+          cost: 9,
+          reliability: 5
+        },
+        estimatedSavings,
+        actionButton: 'Optimize Memory'
+      });
+    }
+    
+    // Timeout optimization recommendation
+    if (estimatedOptimalTimeout) {
+      recommendations.push({
+        type: 'info',
+        title: 'Optimize timeout configuration',
+        description: `Your function timeout (${timeout}s) is much higher than needed based on observed execution times. Consider reducing to ${estimatedOptimalTimeout}s.`,
+        impact: {
+          performance: 3,
+          cost: 6,
+          reliability: 4
+        },
+        actionButton: 'Optimize Timeout'
+      });
+    }
+    
+    // Error rate recommendation
+    if (errorRate > 5) {
+      recommendations.push({
+        type: 'critical',
+        title: 'Investigate high error rate',
+        description: `Your function has a ${errorRate.toFixed(1)}% error rate, which is above the recommended threshold of 5%. Investigate logs to identify the cause.`,
+        impact: {
+          performance: 7,
+          cost: 8,
+          reliability: 10
+        },
+        actionButton: 'View Logs'
+      });
+    }
+    
     return {
       id: fn.id,
       name: fn.name,
       arn: fn.arn,
       runtime: fn.runtime || 'Unknown',
       region: fn.region,
+      memorySize,
+      timeout,
       maxCapacity: fn.maxCapacity || 0,
       maxCapacityUnit: '/min',
       capacityInfo: 'Based on concurrency',
-      currentUtilization: fn.currentUtilization || 0,
-      peakUtilization: 98,
-      avgDuration: 245,
+      currentUtilization,
+      peakUtilization: Math.min(100, currentUtilization + 10),
+      avgDuration,
       p95Duration: 420,
+      coldStartPercentage,
+      avgColdStartDuration,
+      errorRate,
+      throttleRate,
+      costPerMonth,
+      estimatedOptimalMemory,
+      estimatedOptimalTimeout,
+      memoryUtilization,
       eventSources: [
         {
           type: 'API Gateway',
@@ -248,7 +412,7 @@ export class MemStorage implements IStorage {
             'Rate Limiting': '5,000 requests per second',
             'Avg. Request Size': '8.4 KB'
           },
-          warning: 'API Gateway throttling detected during peak hours'
+          warning: throttleRate > 1 ? 'API Gateway throttling detected during peak hours' : undefined
         },
         {
           type: 'EventBridge',
@@ -264,20 +428,8 @@ export class MemStorage implements IStorage {
         timestamp: `${i}:00`,
         invocations: Math.floor(Math.random() * 1000)
       })),
-      recommendations: [
-        {
-          type: 'warning',
-          title: 'Increase concurrency limit',
-          description: 'Current utilization is consistently above 80%, which could lead to throttling during peak times.',
-          actionButton: 'Apply Recommendation'
-        },
-        {
-          type: 'info',
-          title: 'Enable provisioned concurrency',
-          description: 'Reduce cold starts and ensure consistent performance with provisioned concurrency.',
-          actionButton: 'Learn More'
-        }
-      ]
+      metricHistory,
+      recommendations
     };
   }
 }

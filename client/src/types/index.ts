@@ -17,6 +17,8 @@ export interface LambdaDetail {
   arn?: string;
   runtime: string;
   region: string;
+  memorySize?: number;
+  timeout?: number;
   maxCapacity: number;
   maxCapacityUnit: string;
   capacityInfo: string;
@@ -24,8 +26,17 @@ export interface LambdaDetail {
   peakUtilization?: number;
   avgDuration: number;
   p95Duration?: number;
+  coldStartPercentage?: number;
+  avgColdStartDuration?: number;
+  errorRate?: number;
+  throttleRate?: number;
+  costPerMonth?: number;
+  estimatedOptimalMemory?: number;
+  estimatedOptimalTimeout?: number;
+  memoryUtilization?: number;
   eventSources: LambdaEventSource[];
   invocationPatterns: InvocationPattern[];
+  metricHistory?: MetricHistory[];
   recommendations: Recommendation[];
 }
 
@@ -42,10 +53,22 @@ export interface InvocationPattern {
   invocations: number;
 }
 
+export interface MetricHistory {
+  metricName: string;
+  timestamps: string[];
+  values: number[];
+}
+
 export interface Recommendation {
   type: string;
   title: string;
   description: string;
+  impact?: {
+    performance: number;
+    cost: number;
+    reliability: number;
+  };
+  estimatedSavings?: number;
   actionButton?: string;
 }
 

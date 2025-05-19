@@ -152,6 +152,8 @@ export const lambdaDetailResponseSchema = z.object({
   arn: z.string().optional(),
   runtime: z.string(),
   region: z.string(),
+  memorySize: z.number().optional(),
+  timeout: z.number().optional(),
   maxCapacity: z.number(),
   maxCapacityUnit: z.string(),
   capacityInfo: z.string(),
@@ -159,6 +161,14 @@ export const lambdaDetailResponseSchema = z.object({
   peakUtilization: z.number().optional(),
   avgDuration: z.number(),
   p95Duration: z.number().optional(),
+  coldStartPercentage: z.number().optional(),
+  avgColdStartDuration: z.number().optional(),
+  errorRate: z.number().optional(),
+  throttleRate: z.number().optional(),
+  costPerMonth: z.number().optional(),
+  estimatedOptimalMemory: z.number().optional(),
+  estimatedOptimalTimeout: z.number().optional(),
+  memoryUtilization: z.number().optional(),
   eventSources: z.array(z.object({
     type: z.string(),
     description: z.string().optional(),
@@ -170,10 +180,21 @@ export const lambdaDetailResponseSchema = z.object({
     timestamp: z.string(),
     invocations: z.number()
   })),
+  metricHistory: z.array(z.object({
+    metricName: z.string(),
+    timestamps: z.array(z.string()),
+    values: z.array(z.number())
+  })).optional(),
   recommendations: z.array(z.object({
     type: z.string(),
     title: z.string(),
     description: z.string(),
+    impact: z.object({
+      performance: z.number(),
+      cost: z.number(),
+      reliability: z.number()
+    }).optional(),
+    estimatedSavings: z.number().optional(),
     actionButton: z.string().optional()
   }))
 });
