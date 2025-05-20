@@ -71,10 +71,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Refresh Lambda functions from AWS
   app.post(`${apiPrefix}/lambda/refresh`, async (req: Request, res: Response) => {
     try {
-      // This would be implemented to fetch fresh data from AWS
-      // For simulation purposes, we'll return success without actually refreshing
+      // Fetch actual Lambda functions from AWS
+      console.log("Fetching real Lambda functions from AWS...");
+      const awsFunctions = await listLambdaFunctions();
+      console.log(`Found ${awsFunctions.length} Lambda functions in AWS`);
       
-      res.json({ message: "Lambda functions refreshed successfully" });
+      // Process and store each function
+      let count = 0;
+      for (const fn of awsFunctions) {
+        try {
+          if (!fn.FunctionName) continue;
+          
+          // Get function details and metrics
+          console.log(`Processing function: ${fn.FunctionName}`);
+          const endTime = new Date();
+          const startTime = new Date(endTime);
+          startTime.setDate(startTime.getDate() - 7); // Get 7 days of metrics
+          
+          // Get metrics for the function
+          const metrics = await getLambdaMetrics(fn.FunctionName, startTime, endTime);
+          
+          // Calculate max invocation capacity
+          const maxCapacity = await calculateMaxInvocationCapacity(fn.FunctionName);
+          
+          // Get event sources
+          const eventSources = await getLambdaEventSources(fn.FunctionName);
+          
+          // Analyze capacity risk
+          const status = analyzeCapacityRisk(metrics, maxCapacity);
+          
+          // Calculate utilization as percentage of max capacity
+          const utilization = metrics.invocations > 0 ? 
+            Math.min(100, Math.round((metrics.invocations / maxCapacity) * 100)) : 0;
+          
+          // Store function in database
+          const existingFunction = await storage.getLambdaFunctionByName(fn.FunctionName);
+          
+          if (existingFunction) {
+            // Update existing function
+            await storage.updateLambdaFunction(existingFunction.id, {
+              runtime: fn.Runtime || "Unknown",
+              region: fn.FunctionArn?.split(':')[3] || process.env.AWS_REGION || "us-east-1",
+              memorySize: fn.MemorySize || null,
+              timeout: fn.Timeout || null,
+              lastUpdated: new Date(),
+              eventSources: eventSources,
+              maxCapacity: maxCapacity,
+              currentUtilization: utilization,
+              status: status
+            });
+            
+            // Add metric
+            await storage.createLambdaMetric({
+              functionId: existingFunction.id,
+              timestamp: new Date(),
+              invocations: metrics.invocations,
+              errors: metrics.errors,
+              throttles: metrics.throttles,
+              duration: metrics.duration,
+              concurrentExecutions: metrics.concurrentExecutions,
+              memoryUsed: metrics.memoryUsed
+            });
+            
+          } else {
+            // Create new function
+            const newFunction = await storage.createLambdaFunction({
+              name: fn.FunctionName,
+              arn: fn.FunctionArn || `arn:aws:lambda:${process.env.AWS_REGION}:${fn.FunctionName}`,
+              runtime: fn.Runtime || "Unknown",
+              region: fn.FunctionArn?.split(':')[3] || process.env.AWS_REGION || "us-east-1",
+              memorySize: fn.MemorySize || null,
+              timeout: fn.Timeout || null,
+              lastUpdated: new Date(),
+              eventSources: eventSources,
+              maxCapacity: maxCapacity,
+              currentUtilization: utilization,
+              status: status
+            });
+            
+            // Add metric
+            await storage.createLambdaMetric({
+              functionId: newFunction.id,
+              timestamp: new Date(),
+              invocations: metrics.invocations,
+              errors: metrics.errors,
+              throttles: metrics.throttles,
+              duration: metrics.duration,
+              concurrentExecutions: metrics.concurrentExecutions,
+              memoryUsed: metrics.memoryUsed
+            });
+          }
+          
+          count++;
+        } catch (fnError) {
+          console.error(`Error processing function ${fn.FunctionName}:`, fnError);
+          // Continue with next function
+        }
+      }
+      
+      res.json({ 
+        message: "Lambda functions refreshed successfully", 
+        count: count,
+        total: awsFunctions.length 
+      });
     } catch (error) {
       console.error("Error refreshing Lambda functions:", error);
       res.status(500).json({ error: "Failed to refresh Lambda functions" });
