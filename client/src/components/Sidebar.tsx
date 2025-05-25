@@ -110,9 +110,9 @@ const Sidebar: React.FC = () => {
             <p className="text-sm font-medium text-white">Admin User</p>
             <p className="text-xs text-neutral-300">AWS Admin</p>
           </div>
-          <button className="ml-auto text-neutral-300 hover:text-white">
+          <div className="ml-auto text-neutral-300 hover:text-white cursor-pointer">
             <LogOut className="w-4 h-4" />
-          </button>
+          </div>
         </div>
       </div>
     </div>
