@@ -174,7 +174,7 @@ const LambdaTable: React.FC<LambdaTableProps> = ({
                       <CodeIcon className="h-4 w-4" />
                     </div>
                     <div className="ml-3">
-                      <div className="text-sm font-medium text-gray-900 font-mono">{func.name}</div>
+                      <div className="text-base font-bold text-gray-900 font-mono">{func.name}</div>
                       <div className="text-xs text-gray-500">{func.region}</div>
                     </div>
                   </div>
