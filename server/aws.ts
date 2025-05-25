@@ -5,15 +5,21 @@ import { LambdaClient, ListFunctionsCommand, GetFunctionCommand } from '@aws-sdk
 const region = process.env.AWS_REGION || 'us-east-1';
 console.log(`Using AWS region: ${region}`);
 
+// Use the web-user credentials from environment variables
+const credentials = {
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+};
+
 // Create AWS clients with environment credentials
 const cloudWatchClient = new CloudWatchClient({ 
   region,
-  // Credentials will be automatically loaded from environment variables:
-  // AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION
+  credentials,
 });
 
 const lambdaClient = new LambdaClient({ 
-  region 
+  region,
+  credentials
 });
 
 export interface LambdaMetric {
