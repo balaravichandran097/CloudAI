@@ -28,6 +28,7 @@ export interface IStorage {
   // Lambda analytics
   getLambdaAnalytics(page: number, limit: number, filters?: Record<string, any>, timeRange?: string): Promise<LambdaAnalyticsResponse>;
   getLambdaDetail(functionId: number): Promise<LambdaDetailResponse | undefined>;
+  getAdvancedAnalytics(timeRange: string): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -450,6 +451,148 @@ export class MemStorage implements IStorage {
       metricHistory,
       recommendations
     };
+  }
+
+  // Advanced analytics method
+  async getAdvancedAnalytics(timeRange: string): Promise<any> {
+    const functions = Array.from(this.lambdaFunctions.values());
+    const now = new Date();
+    const daysBack = timeRange === '7d' ? 7 : timeRange === '90d' ? 90 : 30;
+
+    // Generate forecast data
+    const capacityForecast = [];
+    for (let i = 0; i < 30; i++) {
+      const date = new Date(now);
+      date.setDate(date.getDate() + i);
+      capacityForecast.push({
+        date: date.toISOString().split('T')[0],
+        predicted: Math.floor(Math.random() * 40) + 60 + i * 0.5,
+        confidence: Math.floor(Math.random() * 20) + 80,
+        trend: i < 10 ? 'up' : i < 20 ? 'stable' : 'down'
+      });
+    }
+
+    // Cost optimization data
+    const costOptimization = {
+      currentMonthlyCost: Math.floor(Math.random() * 50000) + 25000,
+      potentialSavings: Math.floor(Math.random() * 15000) + 5000,
+      optimizationOpportunities: {
+        rightSizing: Math.floor(Math.random() * 8000) + 2000,
+        coldStart: Math.floor(Math.random() * 5000) + 1000,
+        runtimeOptimization: Math.floor(Math.random() * 3000) + 500
+      }
+    };
+
+    // Performance insights
+    const performanceInsights = {
+      avgDuration: Math.floor(Math.random() * 2000) + 500,
+      avgColdStartTime: Math.floor(Math.random() * 1500) + 200,
+      errorRate: Math.random() * 3 + 0.5,
+      throttleRate: Math.random() * 2 + 0.1,
+      concurrencyUtilization: Math.floor(Math.random() * 30) + 60
+    };
+
+    // Risk assessment
+    const riskAssessment = {
+      overallScore: Math.floor(Math.random() * 40) + 60,
+      categories: {
+        capacity: Math.floor(Math.random() * 30) + 60,
+        performance: Math.floor(Math.random() * 30) + 70,
+        cost: Math.floor(Math.random() * 20) + 75,
+        reliability: Math.floor(Math.random() * 25) + 70
+      }
+    };
+
+    // Recommendations
+    const recommendations = [
+      {
+        id: '1',
+        type: 'performance',
+        priority: 'high',
+        title: 'Optimize Lambda Memory Configuration',
+        description: 'Several functions are over-provisioned for memory, leading to unnecessary costs.',
+        impact: 'Reduce cold start times by 35% and save $2,400/month',
+        effort: 'easy',
+        potentialSavings: 2400
+      },
+      {
+        id: '2',
+        type: 'capacity',
+        priority: 'high',
+        title: 'Implement Auto-scaling for High-Traffic Functions',
+        description: 'Functions with >85% utilization need automatic scaling configuration.',
+        impact: 'Prevent throttling during peak traffic periods',
+        effort: 'moderate'
+      },
+      {
+        id: '3',
+        type: 'cost',
+        priority: 'medium',
+        title: 'Migrate to ARM-based Graviton Processors',
+        description: 'Switch compatible functions to ARM architecture for cost savings.',
+        impact: 'Up to 20% cost reduction with same performance',
+        effort: 'moderate',
+        potentialSavings: 1800
+      },
+      {
+        id: '4',
+        type: 'reliability',
+        priority: 'medium',
+        title: 'Add Dead Letter Queues to Critical Functions',
+        description: 'Implement DLQs for functions with high error rates to improve reliability.',
+        impact: 'Improve error handling and message durability',
+        effort: 'easy'
+      },
+      {
+        id: '5',
+        type: 'performance',
+        priority: 'low',
+        title: 'Optimize Runtime Dependencies',
+        description: 'Remove unused dependencies and optimize package sizes.',
+        impact: 'Reduce deployment package sizes by 30-40%',
+        effort: 'complex'
+      }
+    ];
+
+    // Trend analysis
+    const trends = {
+      invocations: this.generateTrendData(daysBack, 50000, 150000),
+      duration: this.generateTrendData(daysBack, 800, 1200),
+      errors: this.generateTrendData(daysBack, 50, 200),
+      costs: this.generateTrendData(daysBack, 800, 1200)
+    };
+
+    // Resource utilization
+    const resourceUtilization = functions.slice(0, 15).map((fn, index) => ({
+      functionName: fn.name,
+      memoryUtilization: Math.floor(Math.random() * 40) + 40,
+      cpuUtilization: Math.floor(Math.random() * 50) + 30,
+      efficiency: Math.floor(Math.random() * 40) + 60,
+      runtime: fn.runtime || 'Node.js 18.x'
+    }));
+
+    return {
+      capacityForecast,
+      costOptimization,
+      performanceInsights,
+      riskAssessment,
+      recommendations,
+      trends,
+      resourceUtilization
+    };
+  }
+
+  private generateTrendData(days: number, min: number, max: number) {
+    const data = [];
+    for (let i = days; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      data.push({
+        date: date.toISOString().split('T')[0],
+        value: Math.floor(Math.random() * (max - min)) + min
+      });
+    }
+    return data;
   }
 }
 

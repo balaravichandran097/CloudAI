@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Dashboard from "@/pages/dashboard";
 import ConfigAnalysis from "@/pages/config-analysis";
+import AdvancedAnalysis from "@/pages/advanced-analysis";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -12,6 +13,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/config-analysis" component={ConfigAnalysis} />
+      <Route path="/metrics" component={AdvancedAnalysis} />
       <Route component={NotFound} />
     </Switch>
   );

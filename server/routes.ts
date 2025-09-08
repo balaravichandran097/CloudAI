@@ -69,6 +69,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Refresh Lambda functions from AWS
+  // Advanced analytics endpoint  
+  app.get(`${apiPrefix}/lambda/advanced-analytics`, async (req: Request, res: Response) => {
+    try {
+      const timeRange = req.query.timeRange as string || '30d';
+      const analyticsData = await storage.getAdvancedAnalytics(timeRange);
+      res.json(analyticsData);
+    } catch (error) {
+      console.error("Error fetching advanced analytics:", error);
+      res.status(500).json({ error: "Failed to retrieve advanced analytics data" });
+    }
+  });
+
   app.post(`${apiPrefix}/lambda/refresh`, async (req: Request, res: Response) => {
     try {
       // Fetch actual Lambda functions from AWS
