@@ -9,6 +9,7 @@ import SummaryCard from '@/components/SummaryCard';
 import CapacityChart from '@/components/CapacityChart';
 import LambdaTable from '@/components/LambdaTable';
 import LambdaDetailModal from '@/components/LambdaDetailModal';
+import BulkOperations from '@/components/BulkOperations';
 
 const Dashboard: React.FC = () => {
   const { toast } = useToast();
@@ -30,6 +31,9 @@ const Dashboard: React.FC = () => {
   
   // State for sorting
   const [sortBy, setSortBy] = useState<string>('utilization');
+  
+  // State for bulk operations
+  const [selectedFunctions, setSelectedFunctions] = useState<number[]>([]);
   
   // State for function detail modal
   const [selectedFunctionId, setSelectedFunctionId] = useState<number | null>(null);
@@ -104,6 +108,30 @@ const Dashboard: React.FC = () => {
   
   const handleRefreshData = () => {
     refetchAnalytics();
+  };
+
+  // Bulk operations handlers
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      const allFunctionIds = analyticsData?.functions.map(fn => fn.id) || [];
+      setSelectedFunctions(allFunctionIds);
+    } else {
+      setSelectedFunctions([]);
+    }
+  };
+
+  const handleSelectFunction = (functionId: number, selected: boolean) => {
+    setSelectedFunctions(prev => {
+      if (selected) {
+        return [...prev, functionId];
+      } else {
+        return prev.filter(id => id !== functionId);
+      }
+    });
+  };
+
+  const handleClearSelection = () => {
+    setSelectedFunctions([]);
   };
   
   // Handle opening function detail modal
@@ -191,6 +219,30 @@ const Dashboard: React.FC = () => {
                 />
               </div>
               
+              {/* Bulk Operations */}
+              <BulkOperations
+                selectedFunctions={selectedFunctions}
+                allFunctions={(() => {
+                  const functions = [...analyticsData.functions];
+                  return functions.sort((a, b) => {
+                    switch (sortBy) {
+                      case 'name':
+                        return a.name.localeCompare(b.name);
+                      case 'runtime':
+                        return a.runtime.localeCompare(b.runtime);
+                      case 'region':
+                        return a.region.localeCompare(b.region);
+                      case 'utilization':
+                      default:
+                        return b.utilization - a.utilization;
+                    }
+                  });
+                })()}
+                onSelectAll={handleSelectAll}
+                onSelectFunction={handleSelectFunction}
+                onClearSelection={handleClearSelection}
+              />
+              
               {/* Lambda Functions Table */}
               <LambdaTable 
                 functions={(() => {
@@ -214,6 +266,8 @@ const Dashboard: React.FC = () => {
                 onFunctionClick={handleFunctionClick}
                 sortBy={sortBy}
                 onSortChange={handleSortChange}
+                selectedFunctions={selectedFunctions}
+                onSelectFunction={handleSelectFunction}
               />
             </>
           )}

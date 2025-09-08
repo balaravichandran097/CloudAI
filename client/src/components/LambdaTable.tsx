@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LambdaFunction } from '@/types';
+import { Checkbox } from '@/components/ui/checkbox';
 import { getUtilizationColor, getStatusBadgeClasses, getEventSourceBadgeClasses } from '@/lib/colorUtils';
 import { ChartLineIcon, MoreVerticalIcon, CodeIcon, PlayIcon, PauseIcon, SettingsIcon, TrashIcon, CopyIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -41,6 +42,8 @@ interface LambdaTableProps {
   onFunctionClick: (functionId: number) => void;
   sortBy: string;
   onSortChange: (field: string) => void;
+  selectedFunctions?: number[];
+  onSelectFunction?: (functionId: number, selected: boolean) => void;
 }
 
 const LambdaTable: React.FC<LambdaTableProps> = ({
@@ -49,7 +52,9 @@ const LambdaTable: React.FC<LambdaTableProps> = ({
   onPageChange,
   onFunctionClick,
   sortBy,
-  onSortChange
+  onSortChange,
+  selectedFunctions = [],
+  onSelectFunction
 }) => {
   const { toast } = useToast();
 
@@ -174,6 +179,7 @@ const LambdaTable: React.FC<LambdaTableProps> = ({
         <Table>
           <TableHeader>
             <TableRow>
+              {onSelectFunction && <TableHead className="w-[50px]"></TableHead>}
               <TableHead className="w-[250px]">Function Name</TableHead>
               <TableHead>Runtime</TableHead>
               <TableHead>Event Sources</TableHead>
@@ -186,6 +192,14 @@ const LambdaTable: React.FC<LambdaTableProps> = ({
           <TableBody>
             {functions.map((func) => (
               <TableRow key={func.id} className="hover:bg-gray-50">
+                {onSelectFunction && (
+                  <TableCell>
+                    <Checkbox
+                      checked={selectedFunctions.includes(func.id)}
+                      onCheckedChange={(checked: boolean) => onSelectFunction(func.id, checked)}
+                    />
+                  </TableCell>
+                )}
                 <TableCell>
                   <div className="flex items-center">
                     <div className="flex-shrink-0 h-8 w-8 bg-blue-100 rounded-md flex items-center justify-center text-blue-600">
