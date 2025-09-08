@@ -3,7 +3,7 @@ import { LambdaAnalyticsResponse, LambdaDetail } from "../types";
 
 // Fetch Lambda analytics data
 export async function fetchLambdaAnalytics(filters: {
-  name?: string;
+  search?: string;
   region?: string;
   status?: string;
   eventSource?: string;
@@ -13,10 +13,10 @@ export async function fetchLambdaAnalytics(filters: {
 }): Promise<LambdaAnalyticsResponse> {
   const queryParams = new URLSearchParams();
   
-  if (filters.name) queryParams.append('name', filters.name);
-  if (filters.region) queryParams.append('region', filters.region);
-  if (filters.status) queryParams.append('status', filters.status);
-  if (filters.eventSource) queryParams.append('eventSource', filters.eventSource);
+  if (filters.search) queryParams.append('name', filters.search);
+  if (filters.region && filters.region !== 'all') queryParams.append('region', filters.region);
+  if (filters.status && filters.status !== 'all') queryParams.append('status', filters.status);
+  if (filters.eventSource && filters.eventSource !== 'all') queryParams.append('eventSource', filters.eventSource);
   if (filters.timeRange) queryParams.append('timeRange', filters.timeRange);
   queryParams.append('page', filters.page.toString());
   queryParams.append('limit', filters.limit.toString());
@@ -78,10 +78,10 @@ export const EVENT_SOURCE_TYPES = [
 
 // Capacity status types
 export const CAPACITY_STATUS_TYPES = [
-  { value: 'all', label: 'Capacity Status' },
+  { value: 'all', label: 'All Status' },
   { value: 'Healthy', label: 'Healthy' },
-  { value: 'Moderate', label: 'At risk' },
-  { value: 'At Risk', label: 'Over capacity' }
+  { value: 'Moderate', label: 'Moderate' },
+  { value: 'At Risk', label: 'At Risk' }
 ];
 
 // Time range options

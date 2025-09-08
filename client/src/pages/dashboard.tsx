@@ -192,7 +192,22 @@ const Dashboard: React.FC = () => {
               
               {/* Lambda Functions Table */}
               <LambdaTable 
-                functions={analyticsData.functions}
+                functions={(() => {
+                  const functions = [...analyticsData.functions];
+                  return functions.sort((a, b) => {
+                    switch (sortBy) {
+                      case 'name':
+                        return a.name.localeCompare(b.name);
+                      case 'runtime':
+                        return a.runtime.localeCompare(b.runtime);
+                      case 'region':
+                        return a.region.localeCompare(b.region);
+                      case 'utilization':
+                      default:
+                        return b.utilization - a.utilization;
+                    }
+                  });
+                })()}
                 paginationInfo={analyticsData.paginationInfo}
                 onPageChange={handlePageChange}
                 onFunctionClick={handleFunctionClick}

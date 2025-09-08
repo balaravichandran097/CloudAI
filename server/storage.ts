@@ -74,13 +74,13 @@ export class MemStorage implements IStorage {
       if (filters.name) {
         functions = functions.filter(fn => fn.name.toLowerCase().includes(filters.name.toLowerCase()));
       }
-      if (filters.region) {
+      if (filters.region && filters.region !== 'all') {
         functions = functions.filter(fn => fn.region === filters.region);
       }
-      if (filters.status) {
+      if (filters.status && filters.status !== 'all') {
         functions = functions.filter(fn => fn.status === filters.status);
       }
-      if (filters.eventSource) {
+      if (filters.eventSource && filters.eventSource !== 'all') {
         functions = functions.filter(fn => {
           const sources = fn.eventSources as string[];
           return sources && sources.includes(filters.eventSource);
