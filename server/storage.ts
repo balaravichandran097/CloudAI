@@ -112,7 +112,17 @@ export class MemStorage implements IStorage {
 
   async createLambdaFunction(lambdaFunction: InsertLambdaFunction): Promise<LambdaFunction> {
     const id = this.currentLambdaFunctionId++;
-    const newFunction: LambdaFunction = { ...lambdaFunction, id };
+    const newFunction: LambdaFunction = { 
+      ...lambdaFunction, 
+      id,
+      runtime: lambdaFunction.runtime || null,
+      memorySize: lambdaFunction.memorySize || null,
+      timeout: lambdaFunction.timeout || null,
+      lastUpdated: lambdaFunction.lastUpdated || null,
+      eventSources: lambdaFunction.eventSources || null,
+      maxCapacity: lambdaFunction.maxCapacity || null,
+      currentUtilization: lambdaFunction.currentUtilization || null
+    };
     this.lambdaFunctions.set(id, newFunction);
     return newFunction;
   }
@@ -154,7 +164,16 @@ export class MemStorage implements IStorage {
 
   async createLambdaMetric(metric: InsertLambdaMetric): Promise<LambdaMetric> {
     const id = this.currentLambdaMetricId++;
-    const newMetric: LambdaMetric = { ...metric, id };
+    const newMetric: LambdaMetric = { 
+      ...metric, 
+      id,
+      invocations: metric.invocations || null,
+      errors: metric.errors || null,
+      throttles: metric.throttles || null,
+      duration: metric.duration || null,
+      concurrentExecutions: metric.concurrentExecutions || null,
+      memoryUsed: metric.memoryUsed || null
+    };
     
     const existingMetrics = this.lambdaMetrics.get(metric.functionId) || [];
     existingMetrics.push(newMetric);

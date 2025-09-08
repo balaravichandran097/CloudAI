@@ -200,72 +200,202 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 // Helper function to create sample data for demo purposes
 async function createSampleData() {
-  // Sample Lambda functions
+  // Sample Lambda functions with comprehensive demo data
   const sampleFunctions = [
     {
-      name: "api-gateway-processor",
-      arn: "arn:aws:lambda:us-east-1:123456789012:function:api-gateway-processor",
-      runtime: "Node.js 14.x",
+      name: "api-gateway-auth-handler",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:api-gateway-auth-handler",
+      runtime: "Node.js 18.x",
       region: "us-east-1",
-      memorySize: 128,
+      memorySize: 256,
       timeout: 30,
       lastUpdated: new Date(),
-      eventSources: ["API Gateway", "EventBridge"],
-      maxCapacity: 5000,
-      currentUtilization: 88,
+      eventSources: ["API Gateway", "ALB"],
+      maxCapacity: 8500,
+      currentUtilization: 89,
       status: "At Risk"
     },
     {
-      name: "sqs-order-processor",
-      arn: "arn:aws:lambda:us-east-1:123456789012:function:sqs-order-processor",
-      runtime: "Python 3.9",
-      region: "us-east-1",
-      memorySize: 256,
-      timeout: 60,
-      lastUpdated: new Date(),
-      eventSources: ["SQS"],
-      maxCapacity: 3600,
-      currentUtilization: 65,
-      status: "Moderate"
-    },
-    {
-      name: "s3-image-resizer",
-      arn: "arn:aws:lambda:us-west-2:123456789012:function:s3-image-resizer",
-      runtime: "Node.js 16.x",
-      region: "us-west-2",
-      memorySize: 1024,
-      timeout: 300,
-      lastUpdated: new Date(),
-      eventSources: ["S3"],
-      maxCapacity: 2500,
-      currentUtilization: 32,
-      status: "Healthy"
-    },
-    {
-      name: "dynamodb-stream-handler",
-      arn: "arn:aws:lambda:us-east-1:123456789012:function:dynamodb-stream-handler",
-      runtime: "Java 11",
+      name: "sqs-payment-processor",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:sqs-payment-processor",
+      runtime: "Python 3.11",
       region: "us-east-1",
       memorySize: 512,
       timeout: 60,
       lastUpdated: new Date(),
-      eventSources: ["DynamoDB"],
+      eventSources: ["SQS", "SNS"],
+      maxCapacity: 4200,
+      currentUtilization: 73,
+      status: "Moderate"
+    },
+    {
+      name: "s3-document-processor",
+      arn: "arn:aws:lambda:us-west-2:123456789012:function:s3-document-processor",
+      runtime: "Node.js 18.x",
+      region: "us-west-2",
+      memorySize: 1024,
+      timeout: 900,
+      lastUpdated: new Date(),
+      eventSources: ["S3"],
       maxCapacity: 1800,
-      currentUtilization: 94,
+      currentUtilization: 42,
+      status: "Healthy"
+    },
+    {
+      name: "dynamodb-analytics-aggregator",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:dynamodb-analytics-aggregator",
+      runtime: "Java 17",
+      region: "us-east-1",
+      memorySize: 1024,
+      timeout: 120,
+      lastUpdated: new Date(),
+      eventSources: ["DynamoDB", "Kinesis"],
+      maxCapacity: 2400,
+      currentUtilization: 95,
       status: "At Risk"
     },
     {
-      name: "scheduled-backups",
-      arn: "arn:aws:lambda:us-east-2:123456789012:function:scheduled-backups",
-      runtime: "Python 3.8",
+      name: "scheduled-report-generator",
+      arn: "arn:aws:lambda:us-east-2:123456789012:function:scheduled-report-generator",
+      runtime: "Python 3.10",
       region: "us-east-2",
-      memorySize: 128,
+      memorySize: 512,
       timeout: 300,
       lastUpdated: new Date(),
-      eventSources: ["CloudWatch Events"],
-      maxCapacity: 60,
-      currentUtilization: 15,
+      eventSources: ["EventBridge"],
+      maxCapacity: 120,
+      currentUtilization: 25,
       status: "Healthy"
+    },
+    {
+      name: "webhook-notification-handler",
+      arn: "arn:aws:lambda:eu-west-1:123456789012:function:webhook-notification-handler",
+      runtime: "Node.js 16.x",
+      region: "eu-west-1",
+      memorySize: 256,
+      timeout: 45,
+      lastUpdated: new Date(),
+      eventSources: ["API Gateway", "SNS"],
+      maxCapacity: 6000,
+      currentUtilization: 56,
+      status: "Moderate"
+    },
+    {
+      name: "kinesis-data-transformer",
+      arn: "arn:aws:lambda:us-west-1:123456789012:function:kinesis-data-transformer",
+      runtime: "Python 3.9",
+      region: "us-west-1",
+      memorySize: 768,
+      timeout: 180,
+      lastUpdated: new Date(),
+      eventSources: ["Kinesis", "MSK"],
+      maxCapacity: 3600,
+      currentUtilization: 67,
+      status: "Moderate"
+    },
+    {
+      name: "rds-backup-orchestrator",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:rds-backup-orchestrator",
+      runtime: "Go 1.x",
+      region: "us-east-1",
+      memorySize: 512,
+      timeout: 600,
+      lastUpdated: new Date(),
+      eventSources: ["EventBridge", "RDS"],
+      maxCapacity: 180,
+      currentUtilization: 12,
+      status: "Healthy"
+    },
+    {
+      name: "cognito-user-migration",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:cognito-user-migration",
+      runtime: "Node.js 18.x",
+      region: "us-east-1",
+      memorySize: 256,
+      timeout: 30,
+      lastUpdated: new Date(),
+      eventSources: ["API Gateway"],
+      maxCapacity: 1000,
+      currentUtilization: 23,
+      status: "Healthy"
+    },
+    {
+      name: "iot-device-telemetry-processor",
+      arn: "arn:aws:lambda:ap-southeast-1:123456789012:function:iot-device-telemetry-processor",
+      runtime: "Python 3.11",
+      region: "ap-southeast-1",
+      memorySize: 1024,
+      timeout: 60,
+      lastUpdated: new Date(),
+      eventSources: ["Kinesis", "SNS"],
+      maxCapacity: 7200,
+      currentUtilization: 84,
+      status: "At Risk"
+    },
+    {
+      name: "elasticsearch-log-shipper",
+      arn: "arn:aws:lambda:eu-central-1:123456789012:function:elasticsearch-log-shipper",
+      runtime: "Node.js 16.x",
+      region: "eu-central-1",
+      memorySize: 512,
+      timeout: 120,
+      lastUpdated: new Date(),
+      eventSources: ["CloudWatch Events", "S3"],
+      maxCapacity: 3000,
+      currentUtilization: 38,
+      status: "Healthy"
+    },
+    {
+      name: "image-thumbnail-generator",
+      arn: "arn:aws:lambda:us-west-2:123456789012:function:image-thumbnail-generator",
+      runtime: "Python 3.10",
+      region: "us-west-2",
+      memorySize: 2048,
+      timeout: 300,
+      lastUpdated: new Date(),
+      eventSources: ["S3"],
+      maxCapacity: 900,
+      currentUtilization: 52,
+      status: "Moderate"
+    },
+    {
+      name: "slack-bot-integration",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:slack-bot-integration",
+      runtime: "Node.js 18.x",
+      region: "us-east-1",
+      memorySize: 256,
+      timeout: 30,
+      lastUpdated: new Date(),
+      eventSources: ["API Gateway"],
+      maxCapacity: 2000,
+      currentUtilization: 31,
+      status: "Healthy"
+    },
+    {
+      name: "aurora-serverless-connector",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:aurora-serverless-connector",
+      runtime: "Java 11",
+      region: "us-east-1",
+      memorySize: 1024,
+      timeout: 180,
+      lastUpdated: new Date(),
+      eventSources: ["API Gateway", "EventBridge"],
+      maxCapacity: 1200,
+      currentUtilization: 78,
+      status: "Moderate"
+    },
+    {
+      name: "cloudfront-edge-redirector",
+      arn: "arn:aws:lambda:us-east-1:123456789012:function:cloudfront-edge-redirector",
+      runtime: "Node.js 18.x",
+      region: "us-east-1",
+      memorySize: 128,
+      timeout: 5,
+      lastUpdated: new Date(),
+      eventSources: ["CloudFront"],
+      maxCapacity: 50000,
+      currentUtilization: 92,
+      status: "At Risk"
     }
   ];
   
@@ -274,23 +404,39 @@ async function createSampleData() {
     await storage.createLambdaFunction(fn);
   }
   
-  // Create some sample metrics for each function
+  // Create comprehensive sample metrics for each function
   const now = new Date();
   
   for (let i = 1; i <= sampleFunctions.length; i++) {
-    for (let j = 0; j < 24; j++) {
+    const fn = sampleFunctions[i - 1];
+    const memorySize = fn.memorySize || 256;
+    
+    for (let j = 0; j < 48; j++) { // 48 hours of data
       const timestamp = new Date(now);
       timestamp.setHours(now.getHours() - j);
+      
+      // Generate realistic metrics based on function type and utilization
+      const baseInvocations = fn.currentUtilization > 80 ? 800 : 
+                           fn.currentUtilization > 50 ? 400 : 200;
+      const invocations = Math.floor(baseInvocations + (Math.random() * 200) - 100);
+      
+      const errorRate = fn.status === "At Risk" ? 0.05 : 
+                       fn.status === "Moderate" ? 0.02 : 0.005;
+      const errors = Math.floor(invocations * errorRate + Math.random() * 3);
+      
+      const throttleRate = fn.currentUtilization > 90 ? 0.02 : 
+                          fn.currentUtilization > 80 ? 0.005 : 0.001;
+      const throttles = Math.floor(invocations * throttleRate);
       
       await storage.createLambdaMetric({
         functionId: i,
         timestamp,
-        invocations: Math.floor(Math.random() * 1000),
-        errors: Math.floor(Math.random() * 10),
-        throttles: Math.floor(Math.random() * 5),
-        duration: Math.floor(Math.random() * 1000),
-        concurrentExecutions: Math.floor(Math.random() * 100),
-        memoryUsed: Math.floor(Math.random() * 512)
+        invocations: Math.max(0, invocations),
+        errors: errors,
+        throttles: throttles,
+        duration: Math.floor(100 + Math.random() * 500), // 100-600ms duration
+        concurrentExecutions: Math.floor(Math.random() * (fn.currentUtilization * 10)),
+        memoryUsed: Math.floor(memorySize * (0.3 + Math.random() * 0.4)) // 30-70% memory usage
       });
     }
   }

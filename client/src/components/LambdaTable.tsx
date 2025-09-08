@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { LambdaFunction } from '@/types';
 import { getUtilizationColor, getStatusBadgeClasses, getEventSourceBadgeClasses } from '@/lib/colorUtils';
-import { ChartLineIcon, MoreVerticalIcon, CodeIcon } from 'lucide-react';
+import { ChartLineIcon, MoreVerticalIcon, CodeIcon, PlayIcon, PauseIcon, SettingsIcon, TrashIcon, CopyIcon } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import {
   Table,
   TableBody,
@@ -19,6 +20,14 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 
 interface LambdaTableProps {
   functions: LambdaFunction[];
@@ -42,6 +51,15 @@ const LambdaTable: React.FC<LambdaTableProps> = ({
   sortBy,
   onSortChange
 }) => {
+  const { toast } = useToast();
+
+  const handleAction = (action: string, functionName: string) => {
+    toast({
+      title: `${action} Function`,
+      description: `${action} action triggered for ${functionName}`,
+      duration: 3000,
+    });
+  };
   const renderPaginationItems = () => {
     const { currentPage, totalPages } = paginationInfo;
     const items = [];
@@ -212,15 +230,66 @@ const LambdaTable: React.FC<LambdaTableProps> = ({
                   </span>
                 </TableCell>
                 <TableCell className="text-right">
-                  <button 
-                    className="text-[#232F3E] hover:text-[#FF9900] mr-3"
-                    onClick={() => func.id && onFunctionClick(func.id)}
-                  >
-                    <ChartLineIcon className="h-4 w-4" />
-                  </button>
-                  <button className="text-[#232F3E] hover:text-[#FF9900]">
-                    <MoreVerticalIcon className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center justify-end space-x-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-[#232F3E] hover:text-[#FF9900] p-1"
+                      onClick={() => func.id && onFunctionClick(func.id)}
+                    >
+                      <ChartLineIcon className="h-4 w-4" />
+                    </Button>
+                    
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          className="text-[#232F3E] hover:text-[#FF9900] p-1"
+                        >
+                          <MoreVerticalIcon className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem 
+                          onClick={() => handleAction('Invoke', func.name)}
+                          className="cursor-pointer"
+                        >
+                          <PlayIcon className="mr-2 h-4 w-4" />
+                          Test Invoke
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => handleAction('Configure', func.name)}
+                          className="cursor-pointer"
+                        >
+                          <SettingsIcon className="mr-2 h-4 w-4" />
+                          Configure
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => handleAction('Copy ARN', func.name)}
+                          className="cursor-pointer"
+                        >
+                          <CopyIcon className="mr-2 h-4 w-4" />
+                          Copy ARN
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem 
+                          onClick={() => handleAction('Disable', func.name)}
+                          className="cursor-pointer"
+                        >
+                          <PauseIcon className="mr-2 h-4 w-4" />
+                          Disable Function
+                        </DropdownMenuItem>
+                        <DropdownMenuItem 
+                          onClick={() => handleAction('Delete', func.name)}
+                          className="cursor-pointer text-red-600"
+                        >
+                          <TrashIcon className="mr-2 h-4 w-4" />
+                          Delete Function
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
