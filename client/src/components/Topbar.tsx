@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { refreshLambdaData } from '@/lib/aws';
+import { exportLambdaFunctions } from '@/lib/export';
 import { BellIcon, SearchIcon, DownloadIcon, ChartLineIcon, RefreshCcwIcon, ChevronDownIcon } from 'lucide-react';
 import { TIME_RANGE_OPTIONS, AWS_REGIONS, EVENT_SOURCE_TYPES, CAPACITY_STATUS_TYPES } from '@/lib/aws';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,6 +13,7 @@ interface TopbarProps {
   onFilterChange: (key: string, value: string) => void;
   onTimeRangeChange: (value: string) => void;
   onRefreshData: () => void;
+  exportData?: any[];
   filters: {
     search: string;
     region: string;
@@ -26,6 +28,7 @@ const Topbar: React.FC<TopbarProps> = ({
   onFilterChange, 
   onTimeRangeChange, 
   onRefreshData, 
+  exportData,
   filters 
 }) => {
   const { toast } = useToast();
@@ -48,6 +51,22 @@ const Topbar: React.FC<TopbarProps> = ({
       });
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  const handleExport = (format: 'csv' | 'json') => {
+    if (exportData && exportData.length > 0) {
+      exportLambdaFunctions(exportData, { format });
+      toast({
+        title: "Export successful",
+        description: `Lambda functions data exported as ${format.toUpperCase()} file.`,
+      });
+    } else {
+      toast({
+        title: "No data to export",
+        description: "Please ensure there are Lambda functions to export.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -139,11 +158,17 @@ const Topbar: React.FC<TopbarProps> = ({
         </div>
         
         <div className="ml-auto">
-          <Button variant="outline" className="mr-2">
-            <DownloadIcon className="h-4 w-4 mr-1" />
-            Export
-          </Button>
-          <Button className="bg-[#FF9900] hover:bg-[#FFAC31]">
+          <div className="flex items-center space-x-2 mr-2">
+            <Button variant="outline" onClick={() => handleExport('csv')}>
+              <DownloadIcon className="h-4 w-4 mr-1" />
+              Export CSV
+            </Button>
+            <Button variant="outline" onClick={() => handleExport('json')}>
+              <DownloadIcon className="h-4 w-4 mr-1" />
+              Export JSON
+            </Button>
+          </div>
+          <Button className="bg-[#FF9900] hover:bg-[#FFAC31]" onClick={() => window.location.href = '/metrics'}>
             <ChartLineIcon className="h-4 w-4 mr-1" />
             Advanced Analysis
           </Button>

@@ -128,6 +128,7 @@ const Dashboard: React.FC = () => {
           onFilterChange={handleFilterChange}
           onTimeRangeChange={handleTimeRangeChange}
           onRefreshData={handleRefreshData}
+          exportData={analyticsData?.functions}
           filters={{
             search: filters.search,
             region: filters.region,

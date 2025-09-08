@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, ScatterChart, Scatter } from 'recharts';
 import { TrendingUpIcon, TrendingDownIcon, AlertTriangleIcon, DollarSignIcon, ZapIcon, ClockIcon, ServerIcon, DownloadIcon, FileTextIcon } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
+import { exportAdvancedAnalytics, exportLambdaFunctions, exportCapacityForecast } from '@/lib/export';
 
 // Advanced analysis interfaces
 interface AdvancedAnalyticsData {
@@ -93,6 +94,12 @@ const AdvancedAnalysis: React.FC = () => {
     queryFn: () => apiRequest('GET', `/api/lambda/advanced-analytics?timeRange=${timeRange}`).then(res => res.json())
   });
 
+  const handleExportReport = () => {
+    if (analyticsData) {
+      exportAdvancedAnalytics(analyticsData, { format: 'json' });
+    }
+  };
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high': return 'bg-red-100 text-red-800';
@@ -152,7 +159,7 @@ const AdvancedAnalysis: React.FC = () => {
                   <SelectItem value="90d">Last 90 days</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline">
+              <Button variant="outline" onClick={handleExportReport}>
                 <DownloadIcon className="h-4 w-4 mr-2" />
                 Export Report
               </Button>
